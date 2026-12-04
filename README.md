@@ -4,6 +4,41 @@ A full-stack campus marketplace for buying and selling second-hand goods between
 
 The service exposes a documented REST API built on FastAPI, with a relational schema covering accounts, listings, orders, and reviews, and a business layer that enforces ownership rules, an order state machine, and credit accounting.
 
+## 繁體中文（香港）
+
+CampusMart 是一個全堆疊的校園二手交易平台，讓學生之間可以直接買賣二手物。會員可以刊登二手貨，其他會員以校園卡餘額結帳，訂單完成後買家可以留下評價。
+
+系統提供一份有完整文件的 REST API，建基於 FastAPI；資料庫範式涵蓋帳戶、刊登、訂單同評價；商業邏輯層則負責執行擁有權規則、訂單狀態機同埋校園卡 credit 記帳。
+
+**主要功能**
+
+- **刊登流程** —— 刊登、瀏覽（支援關鍵字、分類同價格篩選）、四種排序方式、分頁，同埋瀏覽次數統計。
+- **結帳與計價** —— 多商品訂單、統一運費（設有免運費門檻），以及一個報價 API。
+- **訂單狀態機** —— `待付款 → 已付款 → 已出貨 → 已完成`，另設取消流程，取消後自動退回校園卡 credit。
+- **Credit 記帳** —— 付款時扣除餘額，取消時退回；資料庫層面強制結餘不可為負數。
+- **評價** —— 只有完成過購買的會員可以評價，而且每位會員就同一件刊登只可評價一次。
+- **數據分析** —— 賣家統計、供職員查閱的分類分析，以及供管理員查閱的全平台計數器。
+- **身份認證** —— JWT bearer token，配備三級角色架構（學生、職員、管理員）。
+
+**技術棧**
+
+| 層面 | 採用方案 |
+|---|---|
+| API | FastAPI、Pydantic v2、Uvicorn |
+| 資料 | SQLAlchemy 2.0（ORM），預設用 SQLite，可切換至 PostgreSQL |
+| 認證 | PyJWT、PBKDF2-HMAC-SHA256 密碼雜湊 |
+| 測試 | pytest、httpx、FastAPI `TestClient` |
+
+**訂單狀態轉換**（所有轉換都在伺服器端驗證）
+
+```text
+   待付款 ──付款──▶ 已付款 ──出貨──▶ 已出貨 ──確認──▶ 已完成
+      │                 │
+      └──取消──▶ 已取消 ◀┘
+```
+
+只有待付款同已付款嘅訂單可以取消；已出貨之後就唔可以再取消。跳過任何一步、修改已完成嘅訂單，或者取消已出貨嘅訂單，API 都會回傳 `409 Conflict`。
+
 ## Highlights
 
 - **Listing lifecycle** — publish, browse with keyword/category/price filters, four sort orders, pagination, and a view counter.
