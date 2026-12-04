@@ -5,7 +5,7 @@ description = "A full-stack campus marketplace service for buying and selling se
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Xavier Chan", email = "chanxaviersy@gmail.com" }]
+authors = [{ name = "Xiangyu Chen (Xavier)", email = "chanxaviersy@gmail.com" }]
 dependencies = [
     "fastapi>=0.115,<1.0",
     "uvicorn[standard]>=0.32,<1.0",
