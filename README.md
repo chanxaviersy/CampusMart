@@ -115,7 +115,7 @@ Transitions are validated server-side. Skipping a step, changing a completed ord
 ## Testing
 
 ```bash
-pytest
+pytest                    # 24 tests
 ```
 
 Each test runs against an isolated SQLite database that is dropped and recreated between cases, so ordering never affects results.
